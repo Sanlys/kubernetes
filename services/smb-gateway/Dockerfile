@@ -3,7 +3,7 @@
 ARG GO_IMAGE=golang:1.27-alpine
 ARG ALPINE_IMAGE=alpine:3.24
 ARG RCLONE_IMAGE=rclone/rclone:1.76.0
-ARG RESTIC_IMAGE=restic/restic:0.19.1
+ARG RESTIC_IMAGE=restic/restic:0.20.0
 
 FROM ${RCLONE_IMAGE} AS rclone
 FROM ${RESTIC_IMAGE} AS restic
