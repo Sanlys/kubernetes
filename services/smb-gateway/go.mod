@@ -7,7 +7,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.5
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.116.2
 	github.com/aws/aws-sdk-go-v2/service/sns v1.48.2
-	github.com/aws/smithy-go v1.28.11
+	github.com/aws/smithy-go v1.28.13
 	github.com/prometheus/client_golang v1.25.0
 	github.com/willscott/go-nfs-client v0.0.0-20261119163802-435f28074572
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0
