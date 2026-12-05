@@ -1,0 +1,40 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# KubeVirt and CDI operators come straight from upstream's release manifests,
+# so CRDs, RBAC, operand versions and image tags always move together.
+# Renovate bumps the versions in the URLs (regex customManager in
+# renovate.json, github-releases datasource), and the automerge CI gate
+# renders this with kustomize. Don't vendor the files again: tag-only bumps
+# of vendored copies broke CDI (#497) and half-upgraded KubeVirt (#481).
+resources:
+  # renovate: datasource=github-releases depName=kubevirt/kubevirt
+  - https://github.com/kubevirt/kubevirt/releases/download/v1.10.0/kubevirt-operator.yaml
+  # renovate: datasource=github-releases depName=kubevirt/containerized-data-importer
+  - https://github.com/kubevirt/containerized-data-importer/releases/download/v1.67.0/cdi-operator.yaml
+  - kubevirt-cr.yaml
+  - cdi-cr.yaml
+  - uploadproxy-lb.yaml
+patches:
+  # Same Kyverno exemption every other infra namespace has
+  # (disallow-hostpath/disallow-privileged exclude role=infra): virt-handler
+  # needs hostPath and privileged to manage VMs on the node.
+  - target:
+      kind: Namespace
+      name: kubevirt
+    patch: |-
+      - op: add
+        path: /metadata/labels/role
+        value: infra
+  # The CDI operator prunes the legacy v1alpha1 version (served: false,
+  # storage: false) from the live CRD, so keeping it here makes Argo and the
+  # operator fight forever. The test op makes the build (and CI) fail
+  # loudly if upstream ever drops or reorders it.
+  - target:
+      kind: CustomResourceDefinition
+      name: cdis.cdi.kubevirt.io
+    patch: |-
+      - op: test
+        path: /spec/versions/0/name
+        value: v1alpha1
+      - op: remove
+        path: /spec/versions/0
