@@ -11158,7 +11158,7 @@ spec:
                 configMapKeyRef:
                   key: DEFAULT_TARGET_NAMESPACE
                   name: tekton-config-defaults
-          image: ghcr.io/tektoncd/operator/operator-303303c315a48490ba6517859ef65b77:v0.81.3@sha256:bfa58839797d34476393a1bd3508e51863771e232d86ef0a591ef487246750b3
+          image: ghcr.io/tektoncd/operator/operator-303303c315a48490ba6517859ef65b77:v0.82.1@sha256:8706ce79b765d92fd935a3ef0f9a7ed65b6797821ca6909b7639c8685ffebaaa
           imagePullPolicy: IfNotPresent
           name: tekton-operator-lifecycle
           securityContext:
@@ -11195,7 +11195,7 @@ spec:
               value: tekton.dev/operator
             - name: CONFIG_LEADERELECTION_NAME
               value: tekton-operator-controller-config-leader-election
-          image: ghcr.io/tektoncd/operator/operator-303303c315a48490ba6517859ef65b77:v0.81.3@sha256:bfa58839797d34476393a1bd3508e51863771e232d86ef0a591ef487246750b3
+          image: ghcr.io/tektoncd/operator/operator-303303c315a48490ba6517859ef65b77:v0.82.1@sha256:8706ce79b765d92fd935a3ef0f9a7ed65b6797821ca6909b7639c8685ffebaaa
           imagePullPolicy: IfNotPresent
           name: tekton-operator-cluster-operations
           securityContext:
@@ -11249,7 +11249,7 @@ spec:
               value: tekton-operator-webhook-certs
             - name: METRICS_DOMAIN
               value: tekton.dev/operator
-          image: ghcr.io/tektoncd/operator/webhook-f2bb711aa8f0c0892856a4cbf6d9ddd8:v0.81.3@sha256:2b05476d413045d42892298bdb986e35f9e0aec97bac5cfdd855060613300ca9
+          image: ghcr.io/tektoncd/operator/webhook-f2bb711aa8f0c0892856a4cbf6d9ddd8:v0.82.1@sha256:8b1e666bc120771e95903f9fdbf0572adc72f967e1005ba6e35c42567eaf3f04
           name: tekton-operator-webhook
           ports:
             - containerPort: 8443
