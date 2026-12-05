@@ -38,6 +38,16 @@
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Operator release manifests pulled by URL in kustomization.yaml (Tekton operator, KubeVirt, CDI). The whole upstream manifest moves with the version, so CRDs, RBAC and operand versions never drift from the image tag. Needs a `# renovate: datasource=github-releases depName=<owner>/<repo>` comment on the line above the URL.",
+      "managerFilePatterns": [
+        "/(^|/)kustomization\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+)\\s+depName=(?<depName>\\S+)\\s*\\n\\s*-\\s*https://github\\.com/[^/]+/[^/]+/releases/download/(?<currentValue>[^/\\s]+)/"
+      ]
     }
   ],
   "packageRules": [
@@ -104,11 +114,27 @@
       ]
     },
     {
-      "description": "Tekton operator images are released together; one PR instead of one per image.",
-      "matchPackageNames": [
-        "ghcr.io/tektoncd/operator/**"
+      "description": "smb-gateway's Go modules move together: one PR per Renovate run instead of one per module, so they don't crowd minors out of Renovate's 2-automerges-per-run budget. Majors stay separate.",
+      "matchManagers": [
+        "gomod"
       ],
-      "groupName": "tekton operator images"
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "groupName": "Go dependencies"
+    },
+    {
+      "description": "s3-vfs-proxy's Rust crates, same reason as the Go group.",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "Rust dependencies"
     },
     {
       "description": "Helm in the validate workflow only renders charts for CI; Argo CD uses its own bundled Helm. Stay on Helm 3 (still get 3.x minors/patches) so CI renders like Argo.",

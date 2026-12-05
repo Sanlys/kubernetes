@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# The operator comes straight from upstream's release manifest, so CRDs,
+# RBAC, args and image tags always move together. Renovate bumps the
+# version in the URL (regex customManager in renovate.json, github-releases
+# datasource), and the automerge CI gate renders this with kustomize.
+# Don't vendor the file again: tag-only bumps of a vendored copy broke the
+# operator on 2026-12-05 (#487).
+resources:
+  # renovate: datasource=github-releases depName=tektoncd/operator
+  - https://github.com/tektoncd/operator/releases/download/v0.82.1/release.yaml
+  - tektonconfig.yaml
+  - dashboard-httproute.yaml
