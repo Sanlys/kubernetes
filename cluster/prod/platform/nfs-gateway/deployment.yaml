@@ -64,7 +64,7 @@ spec:
       serviceAccountName: bucket-reader
       initContainers:
         - name: fetch-images-bucket-creds
-          image: alpine:3.24
+          image: alpine:3.25
           command: ["/bin/sh", "-c"]
           args:
             - |
