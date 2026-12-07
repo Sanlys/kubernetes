@@ -8,9 +8,8 @@ spec:
   source:
     repoURL: https://github.com/Sanlys/kubernetes.git
     targetRevision: main
+    # kustomization.yaml pulls the operators from upstream release URLs.
     path: cluster/prod/platform/kubevirt
-    directory:
-      exclude: "{app.yaml}"
   destination:
     server: https://kubernetes.default.svc
     namespace: kubevirt
