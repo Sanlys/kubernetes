@@ -3,6 +3,7 @@
   "extends": [
     "config:recommended"
   ],
+  "internalChecksFilter": "none",
   "argocd": {
     "managerFilePatterns": [
       "/(^|/)app\\.ya?ml$/"
@@ -86,7 +87,7 @@
       "enabled": false
     },
     {
-      "description": "Automerge minor, patch and digest updates once they are 2 days old, during the day. internalChecksFilter none opens the PR right away, with a pending renovate/stability-days check that blocks the automerge until the 2 days are up, so pending updates are visible and can be merged by hand early. Renovate waits for the validate check to pass; majors stay manual. Renovate only gets release dates for Docker Hub images (and Helm charts, Go modules etc.); without minimumReleaseAgeBehaviour timestamp-optional, updates from ghcr.io, quay.io, lscr.io and code.forgejo.org never pass the age check. Those go through without the 2-day wait.",
+      "description": "Automerge minor, patch and digest updates once they are 2 days old, during the day. Renovate waits for the validate check (and the release-age check below) to pass; majors stay manual. PRs open right away (top-level internalChecksFilter none) with a pending renovate/stability-days check that blocks the automerge until the release is 2 days old, so pending updates are visible and can be merged by hand early.",
       "matchUpdateTypes": [
         "minor",
         "patch",
@@ -98,9 +99,25 @@
       "automergeType": "pr",
       "minimumReleaseAge": "2 days",
       "minimumReleaseAgeBehaviour": "timestamp-optional",
-      "internalChecksFilter": "none",
       "automergeSchedule": [
         "* 9-19 * * *"
+      ]
+    },
+    {
+      "description": "Updates whose new release has no releaseTimestamp (most registries other than Docker Hub, e.g. ghcr.io, quay.io, lscr.io, code.forgejo.org, and every digest update) can't be aged by Renovate. Instead of letting them skip the 2-day wait, drop Renovate's own age check for them and label the PR; the release-age workflow (.github/workflows/release-age.yaml) keeps a pending release-age status on such PRs until the PR's head commit is 2 days old, which holds the automerge. Matches on the missing timestamp itself, so no package names are listed. Must stay after the automerge rule. minimumReleaseAgeBehaviour timestamp-optional above stays as a canary: if an update without a timestamp ever slips past this rule, the Dependency Dashboard shows the warning again.",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "matchJsonata": [
+        "$not($exists(releaseTimestamp))"
+      ],
+      "minimumReleaseAge": null,
+      "addLabels": [
+        "no-release-timestamp"
       ]
     },
     {

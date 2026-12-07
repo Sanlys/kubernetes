@@ -1,0 +1,85 @@
+name: release-age
+
+# Holds the Renovate automerge (renovate.json) for updates that Renovate can't
+# age itself because the new release has no releaseTimestamp (most registries
+# other than Docker Hub, and every digest update). Renovate drops its own
+# 2-day check for those and labels the PR "no-release-timestamp" instead; this
+# workflow keeps a pending "release-age" commit status on such a PR until its
+# head commit is MIN_AGE_HOURS old. The clock starts when Renovate last pushed
+# the branch, so a newer version (or a rebase) restarts it. Renovate only
+# automerges once every check is green, so it merges on its first run inside
+# automergeSchedule after the status flips to success. Merging by hand earlier
+# still works: the status is not a required check.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+  schedule:
+    # Hourly re-check, to flip the status to success once the age is reached.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+concurrency:
+  group: release-age-${{ github.event.pull_request.number || 'all' }}
+
+env:
+  LABEL: no-release-timestamp
+  CONTEXT: release-age
+  # Keep in step with minimumReleaseAge of the automerge rule in renovate.json.
+  MIN_AGE_HOURS: "48"
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set release-age status on labelled PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [ -n "${PR}" ]; then
+            prs="${PR}"
+          else
+            prs=$(gh api "repos/${REPO}/pulls?state=open&per_page=100" --jq '.[].number')
+          fi
+          now=$(date -u +%s)
+          for n in ${prs}; do
+            pr=$(gh api "repos/${REPO}/pulls/${n}")
+            sha=$(jq -r .head.sha <<<"${pr}")
+            labelled=$(jq --arg l "${LABEL}" '[.labels[].name] | index($l) != null' <<<"${pr}")
+            # Latest state of our own status on this commit, if any.
+            current=$(gh api "repos/${REPO}/commits/${sha}/statuses?per_page=100" \
+              --jq "[.[] | select(.context == \"${CONTEXT}\")][0].state // \"\"")
+            if [ "${labelled}" != "true" ]; then
+              # Label gone (removed by hand, or the PR no longer holds such an
+              # update): release a hold this workflow set earlier.
+              if [ "${current}" = "pending" ]; then
+                gh api -X POST "repos/${REPO}/statuses/${sha}" -f state=success \
+                  -f context="${CONTEXT}" -f description="No release-age hold: label ${LABEL} removed" >/dev/null
+                echo "#${n}: label removed, released hold"
+              fi
+              continue
+            fi
+            committed=$(gh api "repos/${REPO}/commits/${sha}" --jq .commit.committer.date)
+            age=$(( (now - $(date -u -d "${committed}" +%s)) / 3600 ))
+            if [ "${age}" -ge "${MIN_AGE_HOURS}" ]; then
+              state=success
+              desc="Branch unchanged for ${age}h (needs ${MIN_AGE_HOURS}h; release has no date)"
+            else
+              state=pending
+              desc="Release has no date; waiting until branch is ${MIN_AGE_HOURS}h old ($(( MIN_AGE_HOURS - age ))h left)"
+            fi
+            echo "#${n} ${sha:0:7}: last change ${committed}, ${age}h old -> ${state}"
+            # Post on change only; a pending status also gets refreshed so the
+            # "h left" stays roughly right.
+            if [ "${current}" != "${state}" ] || [ "${state}" = "pending" ]; then
+              gh api -X POST "repos/${REPO}/statuses/${sha}" -f state="${state}" \
+                -f context="${CONTEXT}" -f description="${desc}" >/dev/null
+            fi
+          done
