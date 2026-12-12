@@ -4,6 +4,7 @@
     "config:recommended"
   ],
   "internalChecksFilter": "none",
+  "prConcurrentLimit": 20,
   "argocd": {
     "managerFilePatterns": [
       "/(^|/)app\\.ya?ml$/"
