@@ -39,10 +39,11 @@ serviceMonitor:
   enabled: true
   # Unfixed vulnerabilities are reported (ignoreUnfixed stays false - an
   # unfixed critical can still be a reason to stop a workload), which
-  # makes the per-CVE metric large: Low/Medium findings on Debian/Ubuntu
+  # makes the per-CVE metric large: Medium findings on Debian/Ubuntu
   # images run into the hundreds per image. The per-severity totals
-  # (trivy_image_vulnerabilities) stay complete; only the per-CVE detail
-  # is limited to High/Critical.
+  # (trivy_image_vulnerabilities) cover everything scanned (Medium and
+  # up, see trivy.severity); only the per-CVE detail is limited to
+  # High/Critical.
   endpointAdditionalProperties:
     metricRelabelings:
       - sourceLabels: [__name__, severity]
@@ -51,10 +52,19 @@ serviceMonitor:
 
 trivy:
   storageClassName: rook-ceph-block-ssd
+  # Low/Unknown findings are left out of the reports entirely. With them,
+  # some images (itzg/minecraft-server's JDK, photoprism) produce reports
+  # over etcd's ~2MiB object limit, so they can never be stored and get
+  # rescanned forever; the rest are needlessly large for the operator to
+  # hold in its cache.
+  severity: MEDIUM,HIGH,CRITICAL
 
+# The operator caches every report it watches (~350 VulnerabilityReports,
+# a few hundred KB each on big images) and builds the per-CVE metrics from
+# them; 512Mi got it OOM-killed in a loop.
 resources:
   requests:
     cpu: 50m
-    memory: 256Mi
-  limits:
     memory: 512Mi
+  limits:
+    memory: 1536Mi
