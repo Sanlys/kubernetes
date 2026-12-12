@@ -1,0 +1,84 @@
+name: renovate
+
+# Self-hosted Renovate, replacing the Mend-hosted Renovate app.
+#
+# Why: Renovate merges at most 2 PRs per run (it restarts only once after an
+# automerge), and the Mend app ran this repo roughly every 4 hours, so only
+# ~1-2 runs a day fell inside the automerge window and the queue grew. From
+# 2026-12-08 23:37 UTC the Mend app stopped acting on the repo at all (four
+# green PRs sat unmerged for 3 days). Running it here every 30 minutes during
+# the day gives ~25 merging runs a day and logs we can read.
+#
+# Merge timing is still decided by renovate.json (automergeSchedule 09-19
+# Europe/Oslo, every day of the week; minimumReleaseAge 2 days; validate and
+# release-age checks must be green; majors manual). Night runs only open,
+# update and rebase PRs.
+#
+# Setup (once): a GitHub App installed on this repo with Contents, Pull
+# requests, Issues, Commit statuses and Workflows read/write, and Checks,
+# Metadata read. Store its client ID in the repo variable
+# RENOVATE_APP_CLIENT_ID and its private key in the secret
+# RENOVATE_APP_PRIVATE_KEY, then remove this repo from the Mend Renovate app
+# so the two don't run side by side. Renovate only finds issues it created
+# itself, so the first run opens a new Dependency Dashboard; close the old one
+# (#3). Until the variable exists the job is skipped.
+on:
+  schedule:
+    # Every 30 min across the Oslo daytime window (07-19 UTC covers 09-20
+    # Oslo in both winter and summer time).
+    - cron: "5,35 7-19 * * *"
+    # Hourly at night: new PRs and rebases, no merges.
+    - cron: "5 0-6,20-23 * * *"
+  workflow_dispatch:
+    inputs:
+      logLevel:
+        description: Renovate log level
+        type: choice
+        options: [info, debug]
+        default: info
+  # Ticking a box in the Dependency Dashboard issue runs Renovate right away,
+  # like the Mend app's webhook did. Renovate's own dashboard edits are
+  # ignored, so it doesn't trigger itself.
+  issues:
+    types: [edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
+jobs:
+  renovate:
+    if: >-
+      vars.RENOVATE_APP_CLIENT_ID != '' &&
+      (github.event_name != 'issues' ||
+       (github.event.issue.title == 'Dependency Dashboard' &&
+        github.event.sender.type != 'Bot'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+
+      - uses: renovatebot/github-action@v48.0.2
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          renovate-version: "45"
+        env:
+          LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
+          RENOVATE_PLATFORM: github
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: required
+          # The open renovate/* branches were committed by the Mend app
+          # (author renovate[bot], committer GitHub). Treat those identities as
+          # Renovate's own, or it sees every open branch as edited by a person
+          # and never rebases or automerges it. ignorePrAuthor lets it find the
+          # PRs the Mend app opened.
+          RENOVATE_GIT_IGNORED_AUTHORS: '["29139614+renovate[bot]@users.noreply.github.com", "noreply@github.com"]'
+          RENOVATE_IGNORE_PR_AUTHOR: "true"
