@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: trivy-operator
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://aquasecurity.github.io/helm-charts/
+      chart: trivy-operator
+      targetRevision: 0.39.0
+      helm:
+        releaseName: trivy-operator
+        valueFiles:
+          - $values/cluster/prod/platform/trivy-operator/values.yaml
+    - repoURL: https://github.com/Sanlys/kubernetes.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: trivy-system
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions:
+      - CreateNamespace=true
+      # The chart's report CRDs are too big for client-side apply's
+      # last-applied-configuration annotation.
+      - ServerSideApply=true

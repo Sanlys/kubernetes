@@ -114,3 +114,6 @@ configMapGenerator:
   - name: dashboard-traefik-kubernetes
     files:
       - raw/traefik-kubernetes.json
+  - name: dashboard-trivy-operator
+    files:
+      - raw/trivy-operator.json

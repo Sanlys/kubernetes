@@ -1,0 +1,60 @@
+operator:
+  # Each scan job runs trivy against one image; the default 10 at once is
+  # a lot of parallel image pulls + scanning on a small fleet for no real
+  # gain - reports are refreshed daily (scannerReportTTL), not urgently.
+  scanJobsConcurrentLimit: 3
+
+  # Node-collector (infra assessment) and the CIS/NSA compliance reports
+  # that build on it assume a kubeadm-style node: systemd units,
+  # /etc/kubernetes, /var/lib/etcd etc. via hostPath. Talos has none of
+  # that layout, so the findings would be meaningless, and the
+  # node-collector pod needs hostPath, which disallow-hostpath would flag.
+  infraAssessmentScannerEnabled: false
+  clusterComplianceEnabled: false
+
+  # SbomReports are one (often several hundred KB) custom resource per
+  # image stored in etcd, and nothing here consumes them.
+  sbomGenerationEnabled: false
+
+  # Reports older than this are deleted, which makes the operator rescan
+  # the workload. trivy-db is rebuilt upstream every 6h and the built-in
+  # server picks up new versions on its own, so rescanning more often than
+  # that would mostly re-check against the same DB. Default is 24h.
+  scannerReportTTL: "6h"
+
+  # Per-CVE series (trivy_vulnerability_id) - the dashboard's "Detailed
+  # CVE vulnerabilities" table needs it, and its fixed_version label is the
+  # only place the fixable/unfixable split survives into Prometheus. One
+  # series per CVE per workload container; serviceMonitor below drops the
+  # Low/Medium/Unknown ones to keep that bounded.
+  metricsVulnIdEnabled: true
+
+  # One trivy server holds the vulnerability DB and every scan job queries
+  # it, instead of each scan job pulling the ~80MB DB itself (Standalone
+  # mode) - that's a DB download per image per day otherwise, and the
+  # registries serving it rate-limit.
+  builtInTrivyServer: true
+
+serviceMonitor:
+  enabled: true
+  # Unfixed vulnerabilities are reported (ignoreUnfixed stays false - an
+  # unfixed critical can still be a reason to stop a workload), which
+  # makes the per-CVE metric large: Low/Medium findings on Debian/Ubuntu
+  # images run into the hundreds per image. The per-severity totals
+  # (trivy_image_vulnerabilities) stay complete; only the per-CVE detail
+  # is limited to High/Critical.
+  endpointAdditionalProperties:
+    metricRelabelings:
+      - sourceLabels: [__name__, severity]
+        regex: trivy_vulnerability_id;(Low|Medium|Unknown)
+        action: drop
+
+trivy:
+  storageClassName: rook-ceph-block-ssd
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
