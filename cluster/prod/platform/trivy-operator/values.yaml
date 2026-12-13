@@ -52,12 +52,27 @@ serviceMonitor:
 
 trivy:
   storageClassName: rook-ceph-block-ssd
-  # Low/Unknown findings are left out of the reports entirely. With them,
-  # some images (itzg/minecraft-server's JDK, photoprism) produce reports
-  # over etcd's ~2MiB object limit, so they can never be stored and get
-  # rescanned forever; the rest are needlessly large for the operator to
-  # hold in its cache.
+  # Low/Unknown findings are left out of the reports entirely; they're
+  # rarely actionable and make reports needlessly large for the operator
+  # to hold in its cache.
   severity: MEDIUM,HIGH,CRITICAL
+
+  # A few images have thousands of Medium findings (mostly bundled Java/Go
+  # dependencies), which pushes their VulnerabilityReport past etcd's
+  # ~1.5MiB request limit - it can never be stored, so the workload has no
+  # report at all. For those, keep only High/Critical. Keys are
+  # <namespace>.<workload>, matched as a glob with every "." read as "*".
+  # itzg/minecraft-server (mc-paper-*, mc-vanilla-* in minecraft-*)
+  ignorePolicy.minecraft-.mc-.: &highCriticalOnly |
+    package trivy
+
+    import rego.v1
+
+    default ignore := false
+
+    ignore if not input.Severity in {"HIGH", "CRITICAL"}
+  # photoprism/photoprism
+  ignorePolicy.photoprism.photoprism-.: *highCriticalOnly
 
 # The operator caches every report it watches (~350 VulnerabilityReports,
 # a few hundred KB each on big images) and builds the per-CVE metrics from
