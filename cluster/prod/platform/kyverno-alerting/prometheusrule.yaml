@@ -12,6 +12,10 @@ kind: PrometheusRule
 metadata:
   name: kyverno-policy-failures
   namespace: kyverno
+  labels:
+    # Prometheus' ruleSelector only picks up rules labelled
+    # release=monitoring - without it this rule was never loaded.
+    release: monitoring
 spec:
   groups:
     - name: kyverno-policy-failures

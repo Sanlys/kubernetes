@@ -1,7 +1,7 @@
 # Base images are build args only so a local build can swap in mirrors;
 # CI builds with the defaults.
 ARG GO_IMAGE=golang:1.27-alpine
-ARG ALPINE_IMAGE=alpine:3.24
+ARG ALPINE_IMAGE=alpine:3.25
 ARG RCLONE_IMAGE=rclone/rclone:1.76.0
 ARG RESTIC_IMAGE=restic/restic:0.20.0
 
