@@ -159,6 +159,208 @@
       "addLabels": [
         "needs-review"
       ]
+    },
+    {
+      "description": "Label every PR with its update type (update:major/minor/patch/digest), area (area:*) and dependency kind (dep:*), next to automerge/needs-review. Update type first.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "update:major"
+      ]
+    },
+    {
+      "description": "Update type: minor.",
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "addLabels": [
+        "update:minor"
+      ]
+    },
+    {
+      "description": "Update type: patch.",
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "addLabels": [
+        "update:patch"
+      ]
+    },
+    {
+      "description": "Update type: digest (also pin/pinDigest).",
+      "matchUpdateTypes": [
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "addLabels": [
+        "update:digest"
+      ]
+    },
+    {
+      "description": "Area: Ceph/Rook storage, so it stands out.",
+      "matchFileNames": [
+        "cluster/prod/platform/rook-ceph/**",
+        "cluster/prod/platform/ceph-snapshots/**"
+      ],
+      "addLabels": [
+        "area:ceph"
+      ]
+    },
+    {
+      "description": "Area: databases (CNPG operator/cluster charts, Postgres/MariaDB/Redis images anywhere, the shared postgres apps), so they stand out.",
+      "matchFileNames": [
+        "cluster/prod/apps/postgres/**",
+        "cluster/prod/apps/postgres-lb/**",
+        "cluster/prod/platform/cloudnativepg/**"
+      ],
+      "addLabels": [
+        "area:database"
+      ]
+    },
+    {
+      "description": "Area: database images and charts that live inside other app folders.",
+      "matchFileNames": [
+        "cluster/**"
+      ],
+      "matchPackageNames": [
+        "postgres",
+        "ghcr.io/cloudnative-pg/**",
+        "ghcr.io/immich-app/postgres",
+        "mariadb",
+        "redis",
+        "cloudnative-pg",
+        "cluster"
+      ],
+      "addLabels": [
+        "area:database"
+      ]
+    },
+    {
+      "description": "Area: user-facing apps (excluding databases).",
+      "matchFileNames": [
+        "cluster/prod/apps/**",
+        "!cluster/prod/apps/postgres/**",
+        "!cluster/prod/apps/postgres-lb/**",
+        "!cluster/prod/platform/cloudnativepg/**"
+      ],
+      "matchPackageNames": [
+        "!postgres",
+        "!ghcr.io/cloudnative-pg/**",
+        "!ghcr.io/immich-app/postgres",
+        "!mariadb",
+        "!redis",
+        "!cloudnative-pg",
+        "!cluster"
+      ],
+      "addLabels": [
+        "area:apps"
+      ]
+    },
+    {
+      "description": "Area: cluster platform (excluding Ceph and databases).",
+      "matchFileNames": [
+        "cluster/prod/platform/**",
+        "!cluster/prod/platform/rook-ceph/**",
+        "!cluster/prod/platform/ceph-snapshots/**",
+        "!cluster/prod/apps/postgres/**",
+        "!cluster/prod/apps/postgres-lb/**",
+        "!cluster/prod/platform/cloudnativepg/**"
+      ],
+      "matchPackageNames": [
+        "!postgres",
+        "!ghcr.io/cloudnative-pg/**",
+        "!ghcr.io/immich-app/postgres",
+        "!mariadb",
+        "!redis",
+        "!cloudnative-pg",
+        "!cluster"
+      ],
+      "addLabels": [
+        "area:platform"
+      ]
+    },
+    {
+      "description": "Area: our own service source code (services/).",
+      "matchFileNames": [
+        "services/**"
+      ],
+      "addLabels": [
+        "area:services"
+      ]
+    },
+    {
+      "description": "Area: CI workflows.",
+      "matchFileNames": [
+        ".github/**"
+      ],
+      "addLabels": [
+        "area:ci"
+      ]
+    },
+    {
+      "description": "Dependency kind: container image.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchManagers": [
+        "!github-actions"
+      ],
+      "addLabels": [
+        "dep:image"
+      ]
+    },
+    {
+      "description": "Dependency kind: Helm chart.",
+      "matchDatasources": [
+        "helm"
+      ],
+      "addLabels": [
+        "dep:helm-chart"
+      ]
+    },
+    {
+      "description": "Dependency kind: CI tooling (GitHub Actions, runner images, tool versions in workflows).",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "addLabels": [
+        "dep:ci"
+      ]
+    },
+    {
+      "description": "Dependency kind: Go module.",
+      "matchManagers": [
+        "gomod"
+      ],
+      "addLabels": [
+        "dep:go"
+      ]
+    },
+    {
+      "description": "Dependency kind: Rust crate.",
+      "matchManagers": [
+        "cargo"
+      ],
+      "addLabels": [
+        "dep:rust"
+      ]
+    },
+    {
+      "description": "Dependency kind: upstream manifests pulled from git or GitHub releases (operator release manifests, Argo git sources).",
+      "matchDatasources": [
+        "github-releases",
+        "github-tags",
+        "git-tags",
+        "git-refs"
+      ],
+      "matchManagers": [
+        "!github-actions"
+      ],
+      "addLabels": [
+        "dep:manifest"
+      ]
     }
   ],
   "timezone": "Europe/Oslo",
