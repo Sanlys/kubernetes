@@ -8,6 +8,6 @@ kind: Kustomization
 # operator on 2026-12-05 (#487).
 resources:
   # renovate: datasource=github-releases depName=tektoncd/operator
-  - https://github.com/tektoncd/operator/releases/download/v0.82.1/release.yaml
+  - https://github.com/tektoncd/operator/releases/download/v0.82.2/release.yaml
   - tektonconfig.yaml
   - dashboard-httproute.yaml
