@@ -29,6 +29,12 @@ on:
     - cron: "5,35 7-19 * * *"
     # Hourly at night: new PRs and rebases, no merges.
     - cron: "5 0-6,20-23 * * *"
+  # Every push to main (each automerge is one) starts the next run right
+  # away. Renovate stops after 2 automerges per run, and GitHub fires the cron
+  # above only a few times a day, so without this the green queue drains at
+  # ~2 PRs a day. The chain ends by itself when a run merges nothing.
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       logLevel:

@@ -1,0 +1,25 @@
+name: pr-labels
+
+# Marks PRs that need a human. Renovate labels its own PRs (renovate.json):
+# "automerge" for minor/patch/digest updates that merge on their own,
+# "needs-review" for majors. Every PR not opened by Renovate gets
+# "needs-review" here, so the PR list filtered by that label is exactly what
+# needs your attention.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  label:
+    if: >-
+      !endsWith(github.event.pull_request.user.login, '[bot]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add needs-review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/labels" -f "labels[]=needs-review"
