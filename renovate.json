@@ -88,7 +88,7 @@
       "enabled": false
     },
     {
-      "description": "Automerge minor, patch and digest updates once they are 2 days old, during the day. Renovate waits for the validate check (and the release-age check below) to pass; majors stay manual. PRs open right away (top-level internalChecksFilter none) with a pending renovate/stability-days check that blocks the automerge until the release is 2 days old, so pending updates are visible and can be merged by hand early.",
+      "description": "Automerge minor, patch and digest updates once they are 2 days old, during the day. Renovate waits for the validate check (and the release-age check below) to pass; majors stay manual. PRs open right away (top-level internalChecksFilter none) with a pending renovate/stability-days check that blocks the automerge until the release is 2 days old, so pending updates are visible and can be merged by hand early. Labelled automerge: these PRs merge on their own and need nothing from you.",
       "matchUpdateTypes": [
         "minor",
         "patch",
@@ -102,6 +102,9 @@
       "minimumReleaseAgeBehaviour": "timestamp-optional",
       "automergeSchedule": [
         "* 9-19 * * *"
+      ],
+      "addLabels": [
+        "automerge"
       ]
     },
     {
@@ -147,6 +150,15 @@
         "node"
       ],
       "allowedVersions": "<27"
+    },
+    {
+      "description": "Majors never automerge (automerge rule above covers minor/patch/digest only), so mark them for a human: label needs-review. Database/Meilisearch/Debian majors are disabled entirely and open no PR.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "needs-review"
+      ]
     }
   ],
   "timezone": "Europe/Oslo",
