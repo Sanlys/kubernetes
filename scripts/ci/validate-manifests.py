@@ -6,14 +6,18 @@
    with `helm template` using the same values Argo uses (inline `values`,
    `valuesObject` and `$values/...` valueFiles), and the output is checked
    with kubeconform.
+3. Every kustomization.yaml is built with `kubectl kustomize` and the output
+   is checked with kubeconform. Some pull operator release manifests from
+   upstream URLs (versions bumped by Renovate), so this also catches a URL
+   that doesn't exist or a patch that no longer applies.
 
 Every Helm app is rendered on every run (about 15s), because CRDs found in
 the plain manifests and the rendered charts are turned into schemas first,
 so custom resources are checked against the CRD versions we actually ship.
 The datreeio catalog is only a fallback for CRDs we don't have locally.
 
-SOPS-encrypted files (*.enc.yaml) are never read. Needs helm and kubeconform
-on PATH, and PyYAML.
+SOPS-encrypted files (*.enc.yaml) are never read. Needs helm, kubectl and
+kubeconform on PATH, and PyYAML.
 """
 import argparse
 import json
@@ -164,6 +168,21 @@ def render(app_file, name, ns, src, workdir):
     return out
 
 
+def kustomize_dirs():
+    return sorted(p.parent for p in CLUSTER.rglob("kustomization.yaml"))
+
+
+def build_kustomize(path, workdir):
+    res = run(["kubectl", "kustomize", str(path)], capture_output=True, text=True)
+    if res.returncode != 0:
+        print(res.stderr, file=sys.stderr)
+        return None
+    name = str(path.relative_to(CLUSTER)).replace("/", "_")
+    out = Path(workdir) / f"kustomize-{name}.rendered.yaml"
+    out.write_text(res.stdout)
+    return out
+
+
 def drop_nulls(node):
     """The API server drops `key: null` on non-nullable fields before
     validating (charts like CNPG's render `initdb: null`), so do the same."""
@@ -237,6 +256,15 @@ def main():
                     failed.append(f"render {label}")
                 else:
                     rendered.append((label, out))
+
+        for kdir in kustomize_dirs():
+            label = f"{kdir.relative_to(ROOT)} (kustomize)"
+            print(f"== Render: {label}", flush=True)
+            out = build_kustomize(kdir, workdir)
+            if out is None:
+                failed.append(f"render {label}")
+            else:
+                rendered.append((label, out))
 
         plain = plain_manifests()
         schema_dir = Path(workdir) / "schemas"

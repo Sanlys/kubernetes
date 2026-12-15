@@ -6,19 +6,16 @@ metadata:
 spec:
   project: default
   source:
-    # Vendored - tektoncd/operator's own git repo uses ko:// image
-    # placeholders only resolved by its release build, same reason
-    # tekton-pipelines/tekton-triggers/tekton-dashboard were vendored
-    # before this replaced them. Unlike those three, upgrading this one
-    # file is enough going forward - the operator bundles the matched
-    # Pipeline/Triggers/Dashboard payload internally and reconciles it
-    # via TektonInstallerSet CRs it creates itself from tektonconfig.yaml,
-    # so there's no separate per-component manifest to keep in sync here.
+    # kustomization.yaml pulls the operator's release.yaml from upstream by
+    # URL (tektoncd/operator's own git repo uses ko:// image placeholders
+    # only resolved by its release build, so it can't be used as a git
+    # source). The operator bundles the matched Pipeline/Triggers/Dashboard
+    # payload internally and reconciles it via TektonInstallerSet CRs it
+    # creates itself from tektonconfig.yaml, so the operator version is the
+    # only thing to bump.
     repoURL: https://github.com/Sanlys/kubernetes.git
     targetRevision: main
     path: cluster/prod/platform/tekton-operator
-    directory:
-      exclude: "app.yaml"
   destination:
     server: https://kubernetes.default.svc
     namespace: tekton-operator
