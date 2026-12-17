@@ -10,7 +10,7 @@ spec:
     server: https://kubernetes.default.svc
   source:
     repoURL: https://github.com/rancher/local-path-provisioner.git
-    targetRevision: v0.0.38
+    targetRevision: v0.0.39
     path: deploy                    # contains local-path-storage.yaml
     kustomize:
       patches:
