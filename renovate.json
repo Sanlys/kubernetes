@@ -5,6 +5,7 @@
   ],
   "internalChecksFilter": "none",
   "prConcurrentLimit": 20,
+  "prHourlyLimit": 0,
   "argocd": {
     "managerFilePatterns": [
       "/(^|/)app\\.ya?ml$/"
