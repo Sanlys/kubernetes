@@ -1,0 +1,44 @@
+# Image pins for this chart, kept apart from values.yaml so they are easy
+# to find. Loaded after values.yaml (see app.yaml valueFiles). Every image is
+# pinned to tag@digest so Renovate (helm-values manager) proposes each
+# upstream release on its own, instead of the image only moving when the
+# chart's defaults do.
+portal:
+  image:
+    repository: docker.io/goharbor/harbor-portal
+    tag: v2.16.0@sha256:58f6b3f0e2a1ba17c1305e76a817421647fba10671030b8b5aa1cf7819d5eecd
+core:
+  image:
+    repository: docker.io/goharbor/harbor-core
+    tag: v2.16.0@sha256:0cf4b2269955cb88b0617518573426383705cc9ed54af2801a0a26afc95a3a71
+jobservice:
+  image:
+    repository: docker.io/goharbor/harbor-jobservice
+    tag: v2.16.0@sha256:72f2ea2daf9f4279be54775090d2dcb6834e111ac635df8f6a88d13536785f60
+registry:
+  registry:
+    image:
+      repository: docker.io/goharbor/registry-photon
+      tag: v2.16.0@sha256:e345b0283d520a567c2fdaf91497d8928e0453f2880c14541e13330e6ba16c9a
+  controller:
+    image:
+      repository: docker.io/goharbor/harbor-registryctl
+      tag: v2.16.0@sha256:6763c946ced0434b3c98f051003a25ed38724c8187a46a3917e1ded6826d3c12
+trivy:
+  image:
+    repository: docker.io/goharbor/trivy-adapter-photon
+    tag: v2.16.0@sha256:b074ef1da4e69bb1d5bb489db36dabea96c57fdac71e689078e9589847f869ae
+database:
+  internal:
+    image:
+      repository: docker.io/goharbor/harbor-db
+      tag: v2.16.0@sha256:051b774efcad4e169f6c225906a592756d30f32e01dc0ced34e03df186162e6b
+redis:
+  internal:
+    image:
+      repository: docker.io/goharbor/valkey-photon
+      tag: v2.16.0@sha256:33fcd8ecfc10d44c9037f4398adf9f79cee22c6053f03e71abac227037f2f4a5
+exporter:
+  image:
+    repository: docker.io/goharbor/harbor-exporter
+    tag: v2.16.0@sha256:e3445a81c0a13a18f8b9a73ff11f0e83ab7e08474f7cac80b419abef4e782f4d

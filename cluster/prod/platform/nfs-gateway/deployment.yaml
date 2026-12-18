@@ -64,7 +64,7 @@ spec:
       serviceAccountName: bucket-reader
       initContainers:
         - name: fetch-images-bucket-creds
-          image: alpine:3.25
+          image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
           command: ["/bin/sh", "-c"]
           args:
             - |
@@ -89,7 +89,7 @@ spec:
             - name: images-bucket-creds
               mountPath: /shared
         - name: copy-rclone-binary
-          image: rclone/rclone:1.76
+          image: rclone/rclone:1.76@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
           command: ["sh", "-c", "cp \"$(command -v rclone)\" /shared-bin/rclone && chmod +x /shared-bin/rclone"]
           volumeMounts:
             - name: rclone-bin
@@ -104,7 +104,7 @@ spec:
           # not a local arm64 machine. The major jump to debian:13-slim is
           # still blocked in renovate.json - confirmed it segfaults the
           # CGO-linked rclone binary this image copies in (see #316).
-          image: debian:12-slim
+          image: debian:12-slim@sha256:7c7b2c966bc9ee8cedfeef67e0e279108992c77681fa595db4a9d65c06ccc587
           envFrom:
             - secretRef:
                 name: nfs-gateway-media-library-creds

@@ -1,0 +1,35 @@
+# Image pins for this chart, kept apart from values.yaml so they are easy
+# to find. Loaded after values.yaml (see app.yaml valueFiles). Every image is
+# pinned to tag@digest so Renovate (helm-values manager) proposes each
+# upstream release on its own, instead of the image only moving when the
+# chart's defaults do.
+loki:
+  # Separate digest field: the chart copies loki.image.tag into every
+  # app.kubernetes.io/version label, so tag@digest would end up there.
+  image:
+    # renovate: image=docker.io/grafana/loki
+    tag: 3.6.11
+    digest: sha256:44148ad243c07957113baea950ee5ba9b0c8eff8d7e38ff3cc1c0af705790945
+lokiCanary:
+  image:
+    registry: docker.io
+    repository: grafana/loki-canary
+    tag: 3.6.20@sha256:4f38ce9f80d0fcc2cbc2d823b14b434e46f58a4780e9500da5c5d37b7cb31621
+gateway:
+  image:
+    registry: docker.io
+    repository: nginxinc/nginx-unprivileged
+    tag: 1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+memcached:
+  image:
+    repository: memcached
+    tag: 1.6.39-alpine@sha256:c8503d4491edd3110cc07d0465089d3a41cf1daf8645e71149e39a51835e92cd
+memcachedExporter:
+  image:
+    repository: prom/memcached-exporter
+    tag: v0.15.4@sha256:b6763ecb3c47f2408e0398518851b7f8c5fc46232b2649f8c78a321130c54266
+sidecar:
+  image:
+    registry: docker.io
+    repository: kiwigrid/k8s-sidecar
+    tag: 2.5.0@sha256:a6b3f707f883108376514489a94d6629109a327b2978e1d826cd104c4ca436df

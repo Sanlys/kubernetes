@@ -81,7 +81,7 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: nginx:1.31.11-alpine
+          image: nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
           ports:
             - containerPort: 80
           volumeMounts:
@@ -140,7 +140,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: iso-sync
-              image: curlimages/curl:8.24.0
+              image: curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
               securityContext:
                 runAsUser: 0
                 runAsGroup: 0

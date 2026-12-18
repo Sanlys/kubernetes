@@ -85,7 +85,7 @@ def plain_manifests():
     out = []
     for p in sorted(CLUSTER.rglob("*.yaml")):
         name = p.name
-        if name.endswith(".enc.yaml") or name in ("values.yaml", "kustomization.yaml"):
+        if name.endswith(".enc.yaml") or name in ("values.yaml", "images.yaml", "kustomization.yaml"):
             continue
         if any(c in p.parents or p.parent == c for c in charts):
             continue

@@ -1,0 +1,8 @@
+# Image pins for this chart, kept apart from values.yaml so they are easy
+# to find. Loaded after values.yaml (see app.yaml valueFiles). Every image is
+# pinned to tag@digest so Renovate (helm-values manager) proposes each
+# upstream release on its own, instead of the image only moving when the
+# chart's defaults do.
+image:
+  repository: quay.io/prometheuscommunity/smartctl-exporter
+  tag: v0.15.0@sha256:a76e08dbf5db4781fefd1ed81c65ad46ae8d2849dae6b6d3acebcde2fc4e59d6

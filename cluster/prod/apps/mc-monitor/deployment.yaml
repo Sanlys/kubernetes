@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: mc-monitor
-          image: itzg/mc-monitor:1.22.0
+          image: itzg/mc-monitor:1.22.0@sha256:29ddb820b944a606aabc2dc73bcff52e9870c4d245f4ff58448cd4032f1d06dc
           args:
             - export-for-prometheus
             - --port=8080
