@@ -11,6 +11,12 @@ spec:
     targetRevision: 43.3.1
     helm:
       values: |
+        # Pinned here instead of following the chart's appVersion, so
+        # Renovate opens a PR for every Traefik release (security fixes
+        # included) instead of only when a new chart ships.
+        image:
+          # renovate: image=docker.io/traefik
+          tag: v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968
         deployment:
           replicas: 2
         podDisruptionBudget:
