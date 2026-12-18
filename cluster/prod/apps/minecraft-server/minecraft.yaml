@@ -39,7 +39,7 @@ spec:
         high-single-core-perf: "true"
       containers:
         - name: minecraft
-          image: itzg/minecraft-server:2026.11.1-java25-jdk@sha256:efab8954ffaaeeb17c5ed3240742ab821dc82da85e1aa7c6a910a77437456a83
+          image: itzg/minecraft-server:2026.12.0-java25-jdk@sha256:6656cf09f5f9de7fbf1afd1c21a3e14550d964abf256e5592f64b4f7965b3e37
           imagePullPolicy: IfNotPresent
           env:
             - name: EULA
