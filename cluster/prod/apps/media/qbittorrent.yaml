@@ -297,7 +297,7 @@ spec:
             requests: { cpu: "50m", memory: "128Mi" }
             limits: { memory: "128Mi" }
         - name: qbittorrent
-          image: lscr.io/linuxserver/qbittorrent:5.3.1@sha256:1fa2f9692501f27ce51c4fffd771d63ec38f1163cb648941c324344b7c5a3915
+          image: lscr.io/linuxserver/qbittorrent:5.3.1@sha256:28815c59056685ecaa8a5daa56c632912093f834268f29763bb51c48600167fc
           env:
             - name: PUID
               value: "1000"
