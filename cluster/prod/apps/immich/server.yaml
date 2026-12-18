@@ -24,6 +24,20 @@ spec:
     requests:
       storage: 50Gi
 ---
+# Immich v4+ recommends mounting /cache (ephemeral, re-downloadable data such
+# as reverse-geocoding files) on fast storage so it survives restarts.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-server-cache
+  namespace: immich
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: rook-ceph-block-ssd
+  resources:
+    requests:
+      storage: 5Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -91,8 +105,15 @@ spec:
                 secretKeyRef:
                   name: immich-secrets
                   key: DB_PASSWORD
-            - name: IMMICH_MACHINE_LEARNING_URL
+            # v4 name of the deprecated IMMICH_MACHINE_LEARNING_URL (a
+            # comma-separated list; env-set config is read-only in the UI).
+            - name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
               value: "http://immich-machine-learning:3003"
+            # The upload PVC is mounted at the pre-v2 path while the image
+            # also has /data; pin it instead of relying on auto-detection
+            # (same value it already resolves to, so no path migration).
+            - name: IMMICH_MEDIA_LOCATION
+              value: /usr/src/app/upload
           # The bucket mount for the external library needs CAP_SYS_ADMIN for
           # the mount(2) syscall; it runs in-process (postStart, below)
           # rather than in a sidecar so it doesn't depend on cross-container
@@ -102,6 +123,8 @@ spec:
           volumeMounts:
             - name: upload
               mountPath: /usr/src/app/upload
+            - name: cache
+              mountPath: /cache
             - name: rclone-bin
               mountPath: /opt/rclone-bin
               readOnly: true
@@ -204,6 +227,9 @@ spec:
         - name: upload
           persistentVolumeClaim:
             claimName: immich-upload
+        - name: cache
+          persistentVolumeClaim:
+            claimName: immich-server-cache
         - name: bucket-creds
           emptyDir: {}
         - name: rclone-bin

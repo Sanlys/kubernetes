@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: postgres
   namespace: immich
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   selector:
     app: postgres
@@ -16,6 +18,11 @@ kind: StatefulSet
 metadata:
   name: postgres
   namespace: immich
+  # Synced (and waited on until Ready) before immich-server, so a Postgres
+  # major upgrade finishes before a new server version connects - the server
+  # re-creates the vchord extension and vector indexes only at startup.
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   serviceName: postgres
   replicas: 1
@@ -29,11 +36,17 @@ spec:
     spec:
       containers:
         - name: postgres
-          # Must stay on Postgres 14 - the bundled VectorChord/pgvectors
-          # extensions in this image are only built for pg14. Check
+          # Postgres 19 with VectorChord, the version Immich v4 recommends.
+          # The -upgrade variant runs pg_upgrade on start when it finds an
+          # older cluster in PGDATAOLD (here the original Postgres 14 data):
+          # it drops vchord from the old cluster, pg_upgrades into PGDATA and
+          # moves the old cluster to pgdata.bak (keep it until the new one is
+          # known good - rollback = delete 19/, rename pgdata.bak back to
+          # pgdata, revert this image). Once nothing is left to upgrade it
+          # just runs Postgres; the plain tag (without -upgrade) is a later,
+          # optional cleanup. Current recommended tag: the "database" service in
           # https://github.com/immich-app/immich/blob/main/docker/docker-compose.yml
-          # (the "database" service) for the current recommended tag+digest.
-          image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+          image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade@sha256:7b4d976b9e08176b2f7263e3b22f1d0cb9407d71686bf1c58a79a1728156e26d
           ports:
             - containerPort: 5432
               name: postgres
@@ -58,13 +71,25 @@ spec:
                   key: DB_PASSWORD
             - name: POSTGRES_INITDB_ARGS
               value: "--data-checksums"
+            # Same volume (mounted at the pre-18 path), new folder per
+            # major. pg_upgrade needs old and new cluster on one volume.
             - name: PGDATA
+              value: /var/lib/postgresql/data/19
+            - name: PGDATAOLD
               value: /var/lib/postgresql/data/pgdata
           volumeMounts:
             - name: pgdata
               mountPath: /var/lib/postgresql/data
             - name: dshm
               mountPath: /dev/shm
+          # Postgres isn't listening while a major upgrade runs; without this
+          # the liveness probe would kill the container mid-upgrade (~80s).
+          startupProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB -h 127.0.0.1 -p 5432"]
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 90
           readinessProbe:
             exec:
               command: ["sh", "-c", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB -h 127.0.0.1 -p 5432"]
