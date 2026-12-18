@@ -38,3 +38,13 @@ patches:
         value: v1alpha1
       - op: remove
         path: /spec/versions/0
+  # kubevirts.kubevirt.io is ~330 KB since v1.10.0, too big for client-side
+  # apply's last-applied-configuration annotation (256 KB limit), so Argo
+  # has to server-side apply this one object.
+  - target:
+      kind: CustomResourceDefinition
+      name: kubevirts.kubevirt.io
+    patch: |-
+      - op: add
+        path: /metadata/annotations/argocd.argoproj.io~1sync-options
+        value: ServerSideApply=true
