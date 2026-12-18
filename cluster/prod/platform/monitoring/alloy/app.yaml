@@ -14,6 +14,7 @@ spec:
       helm:
         valueFiles:
           - $values/cluster/prod/platform/monitoring/alloy/values.yaml
+          - $values/cluster/prod/platform/monitoring/alloy/images.yaml
     - repoURL: https://github.com/Sanlys/kubernetes.git
       targetRevision: main
       ref: values

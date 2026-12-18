@@ -1,0 +1,10 @@
+# Image pins for this chart, kept apart from values.yaml so they are easy
+# to find. Loaded after values.yaml (see app.yaml valueFiles). Every image is
+# pinned to tag@digest so Renovate (helm-values manager) proposes each
+# upstream release on its own, instead of the image only moving when the
+# chart's defaults do.
+tempo:
+  registry: docker.io
+  repository: grafana/tempo
+  # renovate: image=docker.io/grafana/tempo
+  tag: 3.1.2@sha256:9864b014568ad47fb5e8aab0a7b177c93fd4c0de73d80b2d7375a17cf0b0a731

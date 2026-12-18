@@ -43,14 +43,14 @@ spec:
     spec:
       initContainers:
         - name: copy-rclone-binary
-          image: rclone/rclone:1.76
+          image: rclone/rclone:1.76@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
           command: ["sh", "-c", "cp \"$(command -v rclone)\" /shared-bin/rclone && chmod +x /shared-bin/rclone"]
           volumeMounts:
             - name: rclone-bin
               mountPath: /shared-bin
       containers:
         - name: radarr
-          image: lscr.io/linuxserver/radarr:7.0.3
+          image: lscr.io/linuxserver/radarr:7.0.3@sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7
           env:
             - name: PUID
               value: "1000"

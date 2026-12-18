@@ -43,14 +43,14 @@ spec:
     spec:
       initContainers:
         - name: copy-rclone-binary
-          image: rclone/rclone:1.76
+          image: rclone/rclone:1.76@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
           command: ["sh", "-c", "cp \"$(command -v rclone)\" /shared-bin/rclone && chmod +x /shared-bin/rclone"]
           volumeMounts:
             - name: rclone-bin
               mountPath: /shared-bin
       containers:
         - name: jellyfin
-          image: jellyfin/jellyfin:12.4
+          image: jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
           env:
             - name: TZ
               value: "Europe/Oslo"

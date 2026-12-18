@@ -1,0 +1,43 @@
+# Image pins for this chart, kept apart from values.yaml so they are easy
+# to find. Loaded after values.yaml (see app.yaml valueFiles). Every image is
+# pinned to tag@digest so Renovate (helm-values manager) proposes each
+# upstream release on its own, instead of the image only moving when the
+# chart's defaults do.
+# Prometheus and Alertmanager: tag only. The chart copies image.tag into the
+# CR's spec.version, which the operator parses as a semver, so a
+# tag@digest here breaks it; the chart's separate `sha` field isn't
+# understood by Renovate (it would bump the tag and leave a stale digest).
+alertmanager:
+  alertmanagerSpec:
+    image:
+      registry: quay.io
+      repository: prometheus/alertmanager
+      tag: v0.35.1
+prometheus:
+  prometheusSpec:
+    image:
+      registry: quay.io
+      repository: prometheus/prometheus
+      tag: v3.16.0-distroless
+grafana:
+  image:
+    registry: docker.io
+    repository: grafana/grafana
+    tag: 13.3.2-distroless@sha256:d9425e704fa9dff189966b827fbc9b63befc5b443999c7b82193f1b1a73c74f7
+  sidecar:
+    image:
+      registry: quay.io
+      repository: kiwigrid/k8s-sidecar
+      tag: 2.14.3@sha256:52d311dcedd587421a236c4d6c621f05614c40a51386e955e0699dca97ec0880
+kube-state-metrics:
+  image:
+    registry: registry.k8s.io
+    repository: kube-state-metrics/kube-state-metrics
+    tag: v2.20.0@sha256:42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b
+prometheus-node-exporter:
+  image:
+    registry: quay.io
+    repository: prometheus/node-exporter
+    tag: v1.13.1-distroless@sha256:dbc46b5381ae47c5634a6ad16d7b4862191979b0ba4f4cfbdee85e5aa2fcd1e3
+    # The tag already carries -distroless; the chart would append it again.
+    distroless: false

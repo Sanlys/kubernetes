@@ -18,13 +18,15 @@
     "ignorePaths": [
       "/\\.enc\\.ya?ml/",
       "/(^|/)app\\.ya?ml$/",
-      "/(^|/)values\\.ya?ml$/"
+      "/(^|/)values\\.ya?ml$/",
+      "/(^|/)images\\.ya?ml$/"
     ]
   },
   "helm-values": {
     "commitMessageTopic": "helm values {{depName}}",
     "managerFilePatterns": [
-      "/(^|/)values\\.ya?ml$/"
+      "/(^|/)values\\.ya?ml$/",
+      "/(^|/)images\\.ya?ml$/"
     ],
     "pinDigests": false
   },
@@ -44,13 +46,15 @@
     },
     {
       "customType": "regex",
-      "description": "Image tags pinned in Helm values that the argocd and helm-values managers can't see: inline `helm.values` in app.yaml, and chart value fields that don't follow the image.repository/image.tag shape. Put `# renovate: image=<registry>/<repository>` on the line right above the field; the field holds `<tag>@sha256:<digest>` (digest optional).",
+      "description": "Image tags pinned in Helm values that the argocd and helm-values managers can't see: inline `helm.values` in app.yaml, and chart value fields that aren't shaped like <x>image.repository/tag (e.g. tempo.tag). Put `# renovate: image=<registry>/<repository>` on the line right above the field. The field holds `<tag>@sha256:<digest>` (digest required), or, for charts that copy image.tag into labels (Loki, Alloy), `tag: <tag>` followed by a `digest: sha256:<digest>` line. Leave out `repository:` in those blocks so the helm-values manager doesn't track the tag a second time.",
       "managerFilePatterns": [
         "/(^|/)app\\.ya?ml$/",
-        "/(^|/)values\\.ya?ml$/"
+        "/(^|/)values\\.ya?ml$/",
+        "/(^|/)images\\.ya?ml$/"
       ],
       "matchStrings": [
-        "#\\s*renovate:\\s*image=(?<depName>[^\\s]+)\\s*\\n\\s*[A-Za-z0-9_.-]+:\\s*\"?(?<currentValue>[^@\"\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?\"?"
+        "#\\s*renovate:\\s*image=(?<depName>[^\\s]+)\\s*\\n\\s*[A-Za-z0-9_.-]+:\\s*\"?(?<currentValue>[^@\"\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})\"?",
+        "#\\s*renovate:\\s*image=(?<depName>[^\\s]+)\\s*\\n\\s*tag:\\s*\"?(?<currentValue>[^@\"\\s]+)\"?[ \\t]*\\n\\s*digest:\\s*\"?(?<currentDigest>sha256:[a-f0-9]{64})\"?"
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker"
@@ -110,6 +114,37 @@
         "major"
       ],
       "enabled": false
+    },
+    {
+      "description": "Pin a digest on every container image Renovate finds without one (plain manifests and Dockerfiles), so new images don't slip in tag-only. Our own Harbor images are left out: they're built and tagged by hand.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchManagers": [
+        "kubernetes",
+        "dockerfile"
+      ],
+      "matchPackageNames": [
+        "!harbor.k8s.lysakermoen.com/**"
+      ],
+      "pinDigests": true
+    },
+    {
+      "description": "Harbor's components are released together: one PR for all goharbor images (and the chart, when it moves at the same time).",
+      "matchPackageNames": [
+        "docker.io/goharbor/**",
+        "goharbor/**",
+        "harbor"
+      ],
+      "groupName": "Harbor"
+    },
+    {
+      "description": "Loki and loki-canary come from the same release.",
+      "matchPackageNames": [
+        "docker.io/grafana/loki",
+        "docker.io/grafana/loki-canary"
+      ],
+      "groupName": "Loki"
     },
     {
       "description": "Automerge minor, patch and digest updates once they are 2 days old, during the day. Renovate waits for the validate check (and the release-age check below) to pass; majors stay manual. PRs open right away (top-level internalChecksFilter none) with a pending renovate/stability-days check that blocks the automerge until the release is 2 days old, so pending updates are visible and can be merged by hand early. Labelled automerge: these PRs merge on their own and need nothing from you.",

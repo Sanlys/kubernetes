@@ -143,7 +143,7 @@ spec:
         # inside it) if this drifts - mismatched libc/library versions
         # between the two trees is the main way this could break.
         - name: install-nfs-utils
-          image: alpine:3.25
+          image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
           command:
             - sh
             - -c
@@ -194,7 +194,7 @@ spec:
         # which picks a server itself from SERVER_COUNTRIES/etc) pins the
         # exact server Mullvad put in the downloaded config.
         - name: gluetun
-          image: qmcgaw/gluetun:v3.41.3
+          image: qmcgaw/gluetun:v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027
           ports:
             - containerPort: 8888
               name: http-proxy
@@ -297,7 +297,7 @@ spec:
             requests: { cpu: "50m", memory: "128Mi" }
             limits: { memory: "128Mi" }
         - name: qbittorrent
-          image: lscr.io/linuxserver/qbittorrent:5.3.1
+          image: lscr.io/linuxserver/qbittorrent:5.3.1@sha256:1fa2f9692501f27ce51c4fffd771d63ec38f1163cb648941c324344b7c5a3915
           env:
             - name: PUID
               value: "1000"

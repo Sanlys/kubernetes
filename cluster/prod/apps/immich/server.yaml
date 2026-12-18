@@ -47,7 +47,7 @@ spec:
       serviceAccountName: bucket-reader
       initContainers:
         - name: fetch-bucket-creds
-          image: alpine:3.25
+          image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
           command: ["/bin/sh", "-c"]
           args:
             - |
@@ -71,14 +71,14 @@ spec:
         # cluster's nodes (requires kubelet/containerd MountFlags=shared,
         # which Talos doesn't set up).
         - name: copy-rclone-binary
-          image: rclone/rclone:1.76
+          image: rclone/rclone:1.76@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
           command: ["sh", "-c", "cp \"$(command -v rclone)\" /shared-bin/rclone && chmod +x /shared-bin/rclone"]
           volumeMounts:
             - name: rclone-bin
               mountPath: /shared-bin
       containers:
         - name: immich-server
-          image: ghcr.io/immich-app/immich-server:v3.4.2
+          image: ghcr.io/immich-app/immich-server:v3.4.2@sha256:fc880c1bf665b4aab1e74c15e56ab871225989cd546536e6b77e771869af06bd
           ports:
             - containerPort: 2283
               name: http

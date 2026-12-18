@@ -27,7 +27,7 @@
 # as the pg_dump/mysqldump targets.
 FROM restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a AS restic
 
-FROM alpine:3.25
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 RUN apk add --no-cache ca-certificates kubectl rclone sqlite
 COPY --from=restic /usr/bin/restic /usr/bin/restic
 ENTRYPOINT ["/bin/sh"]
