@@ -50,7 +50,7 @@ spec:
               mountPath: /shared-bin
       containers:
         - name: bazarr
-          image: lscr.io/linuxserver/bazarr:1.6.2@sha256:7ef0e58216900dbce30b123e0eb65f5cb30e36f126de9474acdd2022fb069c54
+          image: lscr.io/linuxserver/bazarr:1.6.3@sha256:eadd15749fabef3d6a8e4c65488bf71ee4df82e16c8bc7a030abedb0078d3fdb
           env:
             - name: PUID
               value: "1000"
