@@ -46,7 +46,7 @@ spec:
           # just runs Postgres; the plain tag (without -upgrade) is a later,
           # optional cleanup. Current recommended tag: the "database" service in
           # https://github.com/immich-app/immich/blob/main/docker/docker-compose.yml
-          image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade@sha256:7b4d976b9e08176b2f7263e3b22f1d0cb9407d71686bf1c58a79a1728156e26d
+          image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade@sha256:2f889bba4bae8f4dea738d6211339cd062a9ff59793d8eeafc820e2874c4d5ed
           ports:
             - containerPort: 5432
               name: postgres
