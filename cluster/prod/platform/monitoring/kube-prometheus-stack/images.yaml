@@ -23,7 +23,7 @@ grafana:
   image:
     registry: docker.io
     repository: grafana/grafana
-    tag: 13.3.2-distroless@sha256:d9425e704fa9dff189966b827fbc9b63befc5b443999c7b82193f1b1a73c74f7
+    tag: 13.4.0-distroless@sha256:c8375d4bd9cdcf5c1fb69c501ed108a775df732778a7e1926f8570ab2b64b88c
   sidecar:
     image:
       registry: quay.io
