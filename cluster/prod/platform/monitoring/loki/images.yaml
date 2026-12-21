@@ -23,7 +23,7 @@ gateway:
 memcached:
   image:
     repository: memcached
-    tag: 1.6.39-alpine@sha256:c8503d4491edd3110cc07d0465089d3a41cf1daf8645e71149e39a51835e92cd
+    tag: 1.6.47-alpine@sha256:6cddaa7796e9322de7ca2778b48ed7878c51b6514acaa68773f3282a75c76f32
 memcachedExporter:
   image:
     repository: prom/memcached-exporter
