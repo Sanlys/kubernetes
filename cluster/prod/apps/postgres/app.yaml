@@ -32,7 +32,7 @@ spec:
           # cluster was initdb'd with C collation, so the move to bookworm's
           # glibc does not affect index ordering. Renovate keeps this current
           # within 16.x via the customManager in renovate.json.
-          imageName: ghcr.io/cloudnative-pg/postgresql:16.16-system-bookworm@sha256:dd8bfe388482515e05c868a93f6915fedb553fde20c86e736ab2833666c9f3a2
+          imageName: ghcr.io/cloudnative-pg/postgresql:16.16-system-bookworm@sha256:742ef4be065a668cf7a4d366de59c63880b4ee56d7ebbc6551d4796b2a891561
 
           affinity:
             enablePodAntiAffinity: true
