@@ -27,4 +27,4 @@ spec:
             severity: warning
           annotations:
             summary: "Kyverno policy {{ $labels.policy_name }}/{{ $labels.rule_name }} failing in {{ $labels.resource_namespace }}"
-            description: "{{ $labels.resource_kind }} in {{ $labels.resource_namespace }} failed Kyverno rule {{ $labels.rule_name }} (policy {{ $labels.policy_name }}) at least once in the last hour. If this is intentional for this namespace/app, exempt it the same way kubevirt is (role: infra label, or a narrower Kyverno PolicyException) rather than silencing this alert."
+            description: "{{ $labels.resource_kind }} in {{ $labels.resource_namespace }} failed Kyverno rule {{ $labels.rule_name }} (policy {{ $labels.policy_name }}) at least once in the last hour. If this is intentional for this namespace/app, exempt it the same way kubevirt is (role: infra label, the privileged-only allow-privileged: \"true\" label, or a narrower Kyverno PolicyException) rather than silencing this alert."

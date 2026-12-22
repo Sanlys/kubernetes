@@ -1,0 +1,94 @@
+# The desktop GUI talks to the API on 3080 and then opens each node's
+# console *directly* (telnet/VNC to <server>:<console port>), so it must be
+# pointed at this IP (http://10.0.6.231:3080), not the Traefik hostname -
+# *.k8s.lysakermoen.com resolves to Traefik, which only forwards 443.
+#
+# Services can't take port ranges, so the console ranges in the server
+# config are narrowed to what's listed here (50 telnet + 20 VNC consoles,
+# i.e. that many concurrently running nodes). Keep the two in sync.
+# Inter-node links (UDP 20000-30000) stay inside the pod and aren't exposed.
+apiVersion: v1
+kind: Service
+metadata:
+  name: gns3
+  namespace: gns3
+spec:
+  type: LoadBalancer
+  loadBalancerIP: 10.0.6.231
+  selector:
+    app: gns3
+  ports:
+    - name: http
+      port: 3080
+      targetPort: 3080
+      protocol: TCP
+    - { name: telnet-5000, port: 5000, protocol: TCP }
+    - { name: telnet-5001, port: 5001, protocol: TCP }
+    - { name: telnet-5002, port: 5002, protocol: TCP }
+    - { name: telnet-5003, port: 5003, protocol: TCP }
+    - { name: telnet-5004, port: 5004, protocol: TCP }
+    - { name: telnet-5005, port: 5005, protocol: TCP }
+    - { name: telnet-5006, port: 5006, protocol: TCP }
+    - { name: telnet-5007, port: 5007, protocol: TCP }
+    - { name: telnet-5008, port: 5008, protocol: TCP }
+    - { name: telnet-5009, port: 5009, protocol: TCP }
+    - { name: telnet-5010, port: 5010, protocol: TCP }
+    - { name: telnet-5011, port: 5011, protocol: TCP }
+    - { name: telnet-5012, port: 5012, protocol: TCP }
+    - { name: telnet-5013, port: 5013, protocol: TCP }
+    - { name: telnet-5014, port: 5014, protocol: TCP }
+    - { name: telnet-5015, port: 5015, protocol: TCP }
+    - { name: telnet-5016, port: 5016, protocol: TCP }
+    - { name: telnet-5017, port: 5017, protocol: TCP }
+    - { name: telnet-5018, port: 5018, protocol: TCP }
+    - { name: telnet-5019, port: 5019, protocol: TCP }
+    - { name: telnet-5020, port: 5020, protocol: TCP }
+    - { name: telnet-5021, port: 5021, protocol: TCP }
+    - { name: telnet-5022, port: 5022, protocol: TCP }
+    - { name: telnet-5023, port: 5023, protocol: TCP }
+    - { name: telnet-5024, port: 5024, protocol: TCP }
+    - { name: telnet-5025, port: 5025, protocol: TCP }
+    - { name: telnet-5026, port: 5026, protocol: TCP }
+    - { name: telnet-5027, port: 5027, protocol: TCP }
+    - { name: telnet-5028, port: 5028, protocol: TCP }
+    - { name: telnet-5029, port: 5029, protocol: TCP }
+    - { name: telnet-5030, port: 5030, protocol: TCP }
+    - { name: telnet-5031, port: 5031, protocol: TCP }
+    - { name: telnet-5032, port: 5032, protocol: TCP }
+    - { name: telnet-5033, port: 5033, protocol: TCP }
+    - { name: telnet-5034, port: 5034, protocol: TCP }
+    - { name: telnet-5035, port: 5035, protocol: TCP }
+    - { name: telnet-5036, port: 5036, protocol: TCP }
+    - { name: telnet-5037, port: 5037, protocol: TCP }
+    - { name: telnet-5038, port: 5038, protocol: TCP }
+    - { name: telnet-5039, port: 5039, protocol: TCP }
+    - { name: telnet-5040, port: 5040, protocol: TCP }
+    - { name: telnet-5041, port: 5041, protocol: TCP }
+    - { name: telnet-5042, port: 5042, protocol: TCP }
+    - { name: telnet-5043, port: 5043, protocol: TCP }
+    - { name: telnet-5044, port: 5044, protocol: TCP }
+    - { name: telnet-5045, port: 5045, protocol: TCP }
+    - { name: telnet-5046, port: 5046, protocol: TCP }
+    - { name: telnet-5047, port: 5047, protocol: TCP }
+    - { name: telnet-5048, port: 5048, protocol: TCP }
+    - { name: telnet-5049, port: 5049, protocol: TCP }
+    - { name: vnc-5900, port: 5900, protocol: TCP }
+    - { name: vnc-5901, port: 5901, protocol: TCP }
+    - { name: vnc-5902, port: 5902, protocol: TCP }
+    - { name: vnc-5903, port: 5903, protocol: TCP }
+    - { name: vnc-5904, port: 5904, protocol: TCP }
+    - { name: vnc-5905, port: 5905, protocol: TCP }
+    - { name: vnc-5906, port: 5906, protocol: TCP }
+    - { name: vnc-5907, port: 5907, protocol: TCP }
+    - { name: vnc-5908, port: 5908, protocol: TCP }
+    - { name: vnc-5909, port: 5909, protocol: TCP }
+    - { name: vnc-5910, port: 5910, protocol: TCP }
+    - { name: vnc-5911, port: 5911, protocol: TCP }
+    - { name: vnc-5912, port: 5912, protocol: TCP }
+    - { name: vnc-5913, port: 5913, protocol: TCP }
+    - { name: vnc-5914, port: 5914, protocol: TCP }
+    - { name: vnc-5915, port: 5915, protocol: TCP }
+    - { name: vnc-5916, port: 5916, protocol: TCP }
+    - { name: vnc-5917, port: 5917, protocol: TCP }
+    - { name: vnc-5918, port: 5918, protocol: TCP }
+    - { name: vnc-5919, port: 5919, protocol: TCP }

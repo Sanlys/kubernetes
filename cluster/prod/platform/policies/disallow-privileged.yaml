@@ -4,6 +4,10 @@
 # background-scan PolicyReports) before this upgrade: still audit-only,
 # still fails open if Kyverno itself is down, still skips role=infra
 # namespaces, still flags the same privileged-container shape.
+#
+# allow-privileged=true is the narrower exemption for app namespaces that
+# need privileged but aren't infra (gns3: Docker-in-Docker, QEMU, bridges).
+# It only skips this policy - disallow-hostpath still applies to them.
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
 metadata:
@@ -24,6 +28,9 @@ spec:
         - key: role
           operator: NotIn
           values: ["infra"]
+        - key: allow-privileged
+          operator: NotIn
+          values: ["true"]
     resourceRules:
       - apiGroups: [""]
         apiVersions: ["v1"]

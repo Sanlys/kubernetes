@@ -1,0 +1,185 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gns3
+  namespace: gns3
+  labels: { app: gns3 }
+spec:
+  replicas: 1
+  # RWO PVCs, and running labs live inside the pod - never two at once.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: gns3 }
+  template:
+    metadata:
+      labels: { app: gns3 }
+    spec:
+      # GNS3 wires Docker nodes up by moving a veth into the container's
+      # netns by PID (from `docker inspect`), so it has to see dind's PIDs.
+      shareProcessNamespace: true
+      initContainers:
+        # GNS3 injects a static busybox into every Docker node (its init
+        # script runs on it), and the official image doesn't ship one. The
+        # musl build of the busybox image is static-pie; GNS3 trusts the
+        # "-static" name instead of re-checking with ldd.
+        - name: busybox-static
+          image: busybox:1.37.0-musl
+          command: ["cp", "/bin/busybox", "/opt/busybox/busybox-static"]
+          volumeMounts:
+            - name: busybox
+              mountPath: /opt/busybox
+      containers:
+        - name: gns3
+          # Official image, built by GNS3 from the repo's Dockerfile (amd64
+          # only). The desktop GUI refuses to connect unless its version
+          # matches this exactly, so upgrade the client alongside any bump.
+          image: gns3/gns3-server:2.2.63
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              # GNS3 writes gns3_controller.conf (templates, computes) next
+              # to whichever server config it loaded, so the read-only Secret
+              # is copied onto the PVC. Edits made from the GUI to the server
+              # config itself are overwritten on restart - change the Secret.
+              mkdir -p /data/config
+              cp /etc/gns3/gns3_server.conf /data/config/gns3_server.conf
+
+              # Docker nodes: the socket path is hardcoded in GNS3, and
+              # busybox-static comes from the initContainer.
+              ln -sf /run/dind/docker.sock /run/docker.sock
+              export PATH="/opt/busybox:$PATH"
+
+              # NAT node: a stand-in for libvirt's default network, which is
+              # what GNS3 expects behind it - bridge virbr0 on
+              # 192.168.122.1/24, DHCP+DNS from dnsmasq, masqueraded out of
+              # the pod's eth0 (so lab traffic leaves as the pod IP, and
+              # Cilium then treats it like any other pod egress). Idempotent,
+              # since the pod netns outlives a container restart.
+              sysctl -qw net.ipv4.ip_forward=1
+              ip link show virbr0 >/dev/null 2>&1 || ip link add virbr0 type bridge
+              ip addr replace 192.168.122.1/24 dev virbr0
+              ip link set virbr0 up
+              iptables -t nat -C POSTROUTING -s 192.168.122.0/24 ! -d 192.168.122.0/24 -j MASQUERADE 2>/dev/null \
+                || iptables -t nat -A POSTROUTING -s 192.168.122.0/24 ! -d 192.168.122.0/24 -j MASQUERADE
+              # Replies can reach virbr0 with the TCP/UDP checksum never
+              # filled in (offload across the veth marks them already
+              # verified), and ubridge copies frames in userspace, so lab
+              # devices drop them: ping works but TCP hangs. iptables'
+              # CHECKSUM target skips such packets; tc's csum action
+              # recomputes unconditionally.
+              # (Deleting the qdisc drops its filters; `tc filter replace`
+              # fails on an existing matchall filter.)
+              tc qdisc del dev virbr0 clsact 2>/dev/null || true
+              tc qdisc add dev virbr0 clsact
+              tc filter add dev virbr0 egress matchall action csum iph icmp tcp udp
+              # Lab devices only get DHCP and DNS from the pod itself - not
+              # the API, the consoles, or the unauthenticated ubridge
+              # control ports, which all listen on 0.0.0.0.
+              iptables -N GNS3-LAB-IN 2>/dev/null || iptables -F GNS3-LAB-IN
+              iptables -A GNS3-LAB-IN -p udp --dport 67 -j ACCEPT
+              iptables -A GNS3-LAB-IN -p udp --dport 53 -j ACCEPT
+              iptables -A GNS3-LAB-IN -p tcp --dport 53 -j ACCEPT
+              iptables -A GNS3-LAB-IN -j DROP
+              iptables -C INPUT -i virbr0 -j GNS3-LAB-IN 2>/dev/null || iptables -A INPUT -i virbr0 -j GNS3-LAB-IN
+              dnsmasq --interface=virbr0 --bind-interfaces --except-interface=lo \
+                --dhcp-range=192.168.122.2,192.168.122.254,12h --dhcp-authoritative \
+                --dhcp-leasefile=/run/dnsmasq-virbr0.leases --pid-file=/run/dnsmasq-virbr0.pid
+
+              exec python3 -m gns3server --config /data/config/gns3_server.conf
+          # Bridges/TAPs (ubridge, NAT node), iptables and /dev/kvm.
+          securityContext:
+            privileged: true
+          env:
+            - name: TZ
+              value: Europe/Oslo
+          ports:
+            - name: http
+              containerPort: 3080
+          volumeMounts:
+            - name: config
+              mountPath: /etc/gns3
+              readOnly: true
+            - name: data
+              mountPath: /data
+            - name: dind-socket
+              mountPath: /run/dind
+            - name: busybox
+              mountPath: /opt/busybox
+              readOnly: true
+          # tcpSocket rather than httpGet: with auth on, every API route
+          # (/v2/version included) answers 401.
+          readinessProbe:
+            tcpSocket: { port: 3080 }
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: { port: 3080 }
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            # Every QEMU/Dynamips node runs inside this container's cgroup,
+            # so the limit is the ceiling for a whole lab. privileged already
+            # exposes /dev/kvm; the kvm resource is only there to keep the
+            # pod on the KVM-capable nodes.
+            requests:
+              cpu: "1"
+              memory: 4Gi
+            limits:
+              memory: 16Gi
+              devices.kubevirt.io/kvm: "1"
+
+        - name: dind
+          image: docker:29.10.1-dind
+          imagePullPolicy: IfNotPresent
+          # Unix socket only (no TLS/TCP listener). GNS3 runs its containers
+          # with networking disabled and attaches interfaces itself, so
+          # dockerd needs neither docker0 nor its iptables rules - which
+          # would otherwise set FORWARD to DROP and break the NAT node.
+          # Leading "dockerd" matters: with args starting with "--" the
+          # entrypoint adds its own default listeners, including an
+          # unauthenticated tcp://0.0.0.0:2375 that lab devices behind the
+          # NAT node could reach.
+          args:
+            - dockerd
+            - --host=unix:///run/dind/docker.sock
+            - --bridge=none
+            - --iptables=false
+            - --ip6tables=false
+          env:
+            - name: DOCKER_TLS_CERTDIR
+              value: ""
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: dind-socket
+              mountPath: /run/dind
+            - name: docker-data
+              mountPath: /var/lib/docker
+            # GNS3 bind-mounts paths under /data (resources, project dirs)
+            # into Docker nodes, and dockerd resolves them in its own
+            # filesystem - so the same PVC at the same path.
+            - name: data
+              mountPath: /data
+          resources:
+            # Docker nodes run inside this container's cgroup.
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 8Gi
+      volumes:
+        - name: config
+          secret:
+            secretName: gns3-server-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: gns3-data
+        - name: docker-data
+          persistentVolumeClaim:
+            claimName: gns3-docker
+        - name: dind-socket
+          emptyDir: {}
+        - name: busybox
+          emptyDir: {}

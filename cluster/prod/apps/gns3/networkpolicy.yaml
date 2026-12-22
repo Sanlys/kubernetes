@@ -1,0 +1,26 @@
+# API/web UI and the console ranges from anywhere that can reach the
+# LoadBalancer IP (LAN) or Traefik; everything else (notably the UDP link
+# range and VNC/telnet ports beyond what service.yaml exposes) is closed.
+# Selecting the pod for ingress switches it to default-deny-except-listed.
+# Egress is left open - lab devices behind a NAT node need the internet.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: gns3
+  namespace: gns3
+spec:
+  endpointSelector:
+    matchLabels:
+      app: gns3
+  ingress:
+    - fromEntities: [world, cluster]
+      toPorts:
+        - ports:
+            - port: "3080"
+              protocol: TCP
+            - port: "5000"
+              endPort: 5049
+              protocol: TCP
+            - port: "5900"
+              endPort: 5919
+              protocol: TCP

@@ -1,0 +1,16 @@
+# renovate:ignore-dependencies
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gns3
+  labels:
+    # The GNS3 server creates bridges/TAPs and iptables NAT for lab devices,
+    # and Docker nodes need a Docker-in-Docker sidecar - both privileged.
+    pod-security.kubernetes.io/enforce: "privileged"
+    pod-security.kubernetes.io/enforce-version: "latest"
+    pod-security.kubernetes.io/warn: "baseline"
+    pod-security.kubernetes.io/audit: "baseline"
+    # Exempts this namespace from the disallow-privileged Kyverno policy
+    # only. Not role=infra: this is an app, and disallow-hostpath still
+    # applies (nothing here needs hostPath).
+    allow-privileged: "true"

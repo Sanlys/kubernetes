@@ -1,0 +1,18 @@
+# Web UI (/static/web-ui/) and API. Node consoles in the web UI go over a
+# websocket on this same port, so they work through Traefik too - unlike the
+# desktop GUI, which needs the LoadBalancer in service.yaml.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: gns3-internal
+  namespace: gns3
+spec:
+  parentRefs:
+    - name: traefik-gateway
+      namespace: traefik
+      sectionName: websecure
+  hostnames: ["gns3.k8s.lysakermoen.com"]
+  rules:
+    - backendRefs:
+        - name: gns3
+          port: 3080

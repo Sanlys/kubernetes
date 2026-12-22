@@ -1,0 +1,30 @@
+# Everything GNS3 keeps: appliance images (IOS/QEMU disks, often several
+# GB each), projects, custom appliances/symbols, and the controller state
+# (templates) in config/.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gns3-data
+  namespace: gns3
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: rook-ceph-block-ssd
+  resources:
+    requests:
+      storage: 50Gi
+---
+# dind's /var/lib/docker (pulled Docker-node images and their layers).
+# Only a cache - safe to delete and recreate.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gns3-docker
+  namespace: gns3
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: rook-ceph-block-ssd
+  resources:
+    requests:
+      storage: 30Gi
