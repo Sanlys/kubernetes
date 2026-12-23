@@ -24,7 +24,7 @@ spec:
         # musl build of the busybox image is static-pie; GNS3 trusts the
         # "-static" name instead of re-checking with ldd.
         - name: busybox-static
-          image: busybox:1.37.0-musl
+          image: busybox:1.38.0-musl@sha256:d08c8fa1bd2ff48a2e28bab531d5076edf66eed42730a526557206210ebe529c
           command: ["cp", "/bin/busybox", "/opt/busybox/busybox-static"]
           volumeMounts:
             - name: busybox
