@@ -34,7 +34,7 @@ spec:
           # Official image, built by GNS3 from the repo's Dockerfile (amd64
           # only). The desktop GUI refuses to connect unless its version
           # matches this exactly, so upgrade the client alongside any bump.
-          image: gns3/gns3-server:2.2.63@sha256:1a3bb20e2ccf31352a603c61ed0450c139260ad0c2019bae603c4d32cb51ca41
+          image: gns3/gns3-server:2.2.64@sha256:670a598494138f9bf3f7bfbeb61b9f42f819c130926fc8115027b6c392f49b33
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c"]
           args:
