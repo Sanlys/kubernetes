@@ -35,7 +35,7 @@ spec:
         fsGroup: 999
       containers:
         - name: mariadb
-          image: mariadb:13.1-ubi10@sha256:3fc9698e13c77a3d0919481044af5fd76f31c37b58f81a78bf1283c6f81c333d
+          image: mariadb:13.1-ubi10@sha256:15c494e2b27683ee681212e3fd7d93c773cb1c335fbe4db7bb6a2bf269152e13
           # Flags recommended by PhotoPrism's own docker-compose example
           # (https://dl.photoprism.app/docker/compose.yaml).
           args:
